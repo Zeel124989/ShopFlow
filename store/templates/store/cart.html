@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>My Cart - ShopFlow</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  </head>
+  <body class="bg-light">
+
+    <nav class="navbar navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">ShopFlow</a>
+            <a href="{% url 'home' %}" class="btn btn-outline-light btn-sm">Continue Shopping</a>
+        </div>
+    </nav>
+
+    <div class="container">
+      <h2 class="mb-4">Shopping Cart</h2>
+
+      <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        {% if item.product.photo %}
+                                        <img src="{{ item.product.photo.url }}" width="50" class="rounded me-2">
+                                        {% endif %}
+                                        <span>{{ item.product.name }}</span>
+                                    </div>
+                                </td>
+                                <td>₹{{ item.product.price }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{% url 'update_cart' item.id 'decrease' %}" class="btn btn-outline-secondary">-</a>
+                                        <button class="btn btn-light" disabled>{{ item.quantity }}</button>
+                                        <a href="{% url 'update_cart' item.id 'increase' %}" class="btn btn-outline-secondary">+</a>
+                                    </div>
+                                </td>
+                                <td><strong>₹{{ item.get_total }}</strong></td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4">Your cart is empty... 😢</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h4>Summary</h4>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Items:</span>
+                        <span>{{ order.get_cart_items }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-4">
+                        <h5>Total:</h5>
+                        <h5 class="text-success">₹{{ order.get_cart_total }}</h5>
+                    </div>
+                    {% if order.get_cart_items > 0 %}
+                    <a href="{% url 'checkout' %}" class="btn btn-warning w-100 fw-bold py-2">Proceed to Checkout</a>
+                    {% else %}
+                    <button class="btn btn-secondary w-100" disabled>Cart is Empty</button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
